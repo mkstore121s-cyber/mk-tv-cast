@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>CastFlow — Media Casting</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#101827;--panel2:#141f31;--line:#243149;--muted:#93a2b9;--text:#f4f7fb;--blue:#4e8cff;--cyan:#39d5d0;--radius:20px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -15%,#19325a 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.shell{max-width:1180px;margin:auto;padding:26px 24px 50px}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:34px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:21px;letter-spacing:-.5px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--blue),#7659ef);display:grid;place-items:center;box-shadow:0 8px 28px #4e8cff40}.logo svg{width:23px}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:1.6px}.status{display:flex;align-items:center;gap:8px;color:#b9c6d8;background:#101a2a;border:1px solid var(--line);padding:9px 13px;border-radius:99px;font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:#f4b84b;box-shadow:0 0 12px #f4b84b80}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:22px}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:2px;font-weight:800;text-transform:uppercase}.hero h1{font-size:clamp(30px,5vw,48px);letter-spacing:-1.8px;line-height:1.08;margin:8px 0 10px}.hero p{color:var(--muted);margin:0;max-width:580px}.pill{border:1px solid #315078;background:#12233b;color:#b9d5ff;padding:9px 13px;border-radius:12px;font-size:12px;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr);gap:20px}.card{background:linear-gradient(145deg,#121d2d,#0e1725);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 16px 45px #00000020}.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.card h2{font-size:16px;margin:0;letter-spacing:-.2px}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.player{background:#05080e;border:1px solid #202c40;border-radius:16px;overflow:hidden;position:relative;aspect-ratio:16/9;display:grid;place-items:center}.player video{width:100%;height:100%;object-fit:contain;display:none;background:#02040a}.empty{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px}.playmark{width:64px;height:64px;border-radius:22px;background:linear-gradient(135deg,#254b83,#25335d);display:grid;place-items:center;margin-bottom:14px;box-shadow:0 10px 35px #3167b944}.playmark svg{width:28px}.empty strong{font-size:15px}.empty span{color:var(--muted);font-size:12px;margin-top:5px}.player-tag{position:absolute;left:13px;top:13px;background:#101a2bd9;border:1px solid #ffffff18;border-radius:8px;padding:5px 9px;font-size:10px;letter-spacing:1px;color:#d5e3f6}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:15px}.btn{border:1px solid var(--line);background:#172337;color:var(--text);padding:10px 14px;border-radius:11px;font-weight:650;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s}.btn:hover{border-color:#4d77b5;background:#1b2b44;transform:translateY(-1px)}.btn.primary{background:linear-gradient(135deg,#3979ed,#625ce7);border:0;box-shadow:0 7px 20px #416fe533}.btn.primary:hover{filter:brightness(1.1)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.btn svg{width:16px;height:16px}.grow{flex:1}.file-label{position:relative;overflow:hidden}.file-label input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.queue{margin-top:22px}.queue-list{display:flex;flex-direction:column;gap:8px}.track{display:flex;align-items:center;gap:11px;padding:10px;border:1px solid transparent;border-radius:12px;background:#0d1624}.track.active{border-color:#315a91;background:#13233a}.thumb{width:42px;height:42px;flex:none;border-radius:10px;background:linear-gradient(135deg,#1d426a,#252c54);display:grid;place-items:center;color:#a9caff}.thumb svg{width:19px}.track-info{min-width:0;flex:1}.track-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track-type{font-size:11px;color:var(--muted)}.track button{background:transparent;border:0;color:#91a2ba;padding:6px}.track button:hover{color:white}.empty-queue{color:var(--muted);font-size:12px;padding:14px 2px}
+.side{display:flex;flex-direction:column;gap:20px}.cast-card{background:linear-gradient(145deg,#152b49,#111b2b 72%);border-color:#294568}.cast-visual{height:125px;border-radius:14px;background:radial-gradient(ellipse at 50% 80%,#3567a855,transparent 55%),#0c1728;display:grid;place-items:center;margin:16px 0;position:relative;overflow:hidden}.device-stack{display:flex;align-items:center;gap:12px}.device{border:2px solid #7897c2;background:#142641;display:grid;place-items:center;color:#dceaff;box-shadow:0 8px 24px #0005}.device.phone{width:35px;height:60px;border-radius:8px}.device.screen{width:94px;height:61px;border-radius:8px;position:relative}.device.screen:after{content:"";position:absolute;width:28px;height:3px;background:#7897c2;bottom:-8px;border-radius:5px}.arrow{color:#4e9af7;font-size:22px}.cast-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.cast-actions .btn{padding:11px 8px}.device-note{font-size:11px;color:#a7b8d0;margin:12px 0 0}
+.section-label{font-size:10px;letter-spacing:1.5px;color:#8498b4;font-weight:800;text-transform:uppercase;margin-bottom:10px}.steps{display:flex;flex-direction:column;gap:13px}.step{display:flex;gap:11px;align-items:flex-start}.num{width:25px;height:25px;border-radius:8px;background:#1b3454;color:#9ec6ff;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}.step b{font-size:12px;display:block}.step span{font-size:11px;color:var(--muted);display:block;margin-top:2px}
+.urlrow{display:flex;gap:8px}.urlrow input{min-width:0;flex:1;background:#0a1321;border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:white;font-size:12px;outline:none}.urlrow input:focus{border-color:#4e8cff}.hint{font-size:11px;color:var(--muted);margin-top:9px}
+footer{color:#71829a;text-align:center;font-size:11px;margin-top:25px}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#17263b;border:1px solid #365273;color:#eaf2ff;padding:11px 16px;border-radius:12px;box-shadow:0 10px 30px #0008;opacity:0;pointer-events:none;transition:.25s;z-index:5;font-size:12px;max-width:90vw}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}.shell{padding:18px 14px 35px}.side{display:grid;grid-template-columns:1fr 1fr}.side .card:last-child{grid-column:1/-1}}
+@media(max-width:520px){header{margin-bottom:25px}.side{display:flex}.card{padding:15px}.controls .grow{display:none}.controls .btn{flex:1}.cast-actions{grid-template-columns:1fr 1fr}.status{font-size:0}.status .dot{margin:0}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M8 21h8M12 18v3M8 12l3-3 3 3"/></svg></div><div>CastFlow<small>MEDIA CONNECT</small></div></div>
+  <div class="status"><i class="dot"></i><span id="statusText">Ready to connect</span></div>
+</header>
+<section class="hero">
+  <div><div class="eyebrow">Wireless media experience</div><h1>Your media. <span style="color:#6da5ff">Bigger screen.</span></h1><p>Play your videos and audio, then send compatible media to a nearby TV or supported playback device.</p></div>
+  <div class="pill">● &nbsp; No account required</div>
+</section>
+<div class="layout">
+<main class="card">
+  <div class="card-head"><div><h2>Media player</h2><div class="sub">Choose a file or open a direct media link</div></div><span class="pill" id="mediaBadge">NOT PLAYING</span></div>
+  <div class="player">
+    <div class="player-tag">CASTFLOW PLAYER</div>
+    <video id="video" controls playsinline></video>
+    <div class="empty" id="emptyState"><div class="playmark"><svg viewBox="0 0 24 24" fill="white"><path d="M8 5.8c0-.8.9-1.3 1.6-.9l9 5.2c.7.4.7 1.4 0 1.8l-9 5.2c-.7.4-1.6-.1-1.6-.9V5.8z"/></svg></div><strong>Your screen is ready</strong><span>Add a video or audio file to start playing</span></div>
+  </div>
+  <div class="controls">
+    <label class="btn primary file-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg>Choose media<input type="file" id="fileInput" accept="video/*,audio/*" multiple></label>
+    <button class="btn" id="castBtn" disabled title="Cast this media to a compatible device">⌁ &nbsp; Cast media</button>
+    <button class="btn" id="pipBtn" disabled title="Picture in Picture">▣</button>
+    <button class="btn" id="fullBtn" disabled title="Fullscreen">⛶</button>
+  </div>
+  <div class="queue">
+    <div class="card-head"><div><h2>Play queue</h2><div class="sub" id="queueCount">0 items added</div></div><button class="btn" id="clearBtn">Clear all</button></div>
+    <div class="queue-list" id="queueList"><div class="empty-queue">Your queue is empty. Choose media from your device to begin.</div></div>
+  </div>
+</main>
+<aside class="side">
+  <section class="card cast-card">
+    <div class="card-head"><div><h2>Connect a screen</h2><div class="sub">Find a compatible playback device</div></div><span style="color:#77b7ff">⌁</span></div>
+    <div class="cast-visual"><div class="device-stack"><div class="device phone"><span>▯</span></div><div class="arrow">→</div><div class="device screen"><span>▣</span></div></div></div>
+    <div class="cast-actions"><button class="btn primary" id="connectBtn">⌁ &nbsp; Connect device</button><button class="btn" id="remoteBtn">Remote playback</button></div>
+    <p class="device-note" id="deviceNote">Use a compatible browser and TV/receiver on the same network. Device discovery depends on browser support.</p>
+  </section>
+  <section class="card">
+    <div class="section-label">Quick setup</div>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><div><b>Add your media</b><span>Select a video or audio file, or paste a direct media URL.</span></div></div>
+      <div class="step"><div class="num">2</div><div><b>Connect your display</b><span>Use your browser's supported cast or remote-playback option.</span></div></div>
+      <div class="step"><div class="num">3</div><div><b>Start watching</b><span>Playback controls are available in the player.</span></div></div>
+    </div>
+  </section>
+  <section class="card">
+    <div class="section-label">Play from a media URL</div>
+    <div class="urlrow"><input id="urlInput" type="url" placeholder="https://example.com/video.mp4"><button class="btn" id="loadUrlBtn">Open</button></div>
+    <div class="hint">Use a direct, publicly accessible MP4, WebM, MP3 or supported media URL. Some sites block browser playback.</div>
+  </section>
+</aside>
+</div>
+<footer>CastFlow · Runs in your browser · Your selected local files stay on your device</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+ const video=document.getElementById('video'), fileInput=document.getElementById('fileInput'), queueList=document.getElementById('queueList');
+ const castBtn=document.getElementById('castBtn'), connectBtn=document.getElementById('connectBtn'), remoteBtn=document.getElementById('remoteBtn');
+ let items=[], current=-1, toastTimer;
+ function notify(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3200)}
+ function setStatus(s){document.getElementById('statusText').textContent=s}
+ function isAudio(item){return item.type.startsWith('audio/')}
+ function addFiles(files){[...files].forEach(f=>{if(!f.type.startsWith('video/')&&!f.type.startsWith('audio/'))return;items.push({name:f.name,url:URL.createObjectURL(f),type:f.type,local:true})});renderQueue();if(items.length&&current<0)play(0)}
+ function addUrl(url){try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))throw 0;const ext=u.pathname.split('.').pop().toLowerCase();const type=({mp4:'video/mp4',m4v:'video/mp4',webm:'video/webm',ogv:'video/ogg',mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg',opus:'audio/ogg'})[ext]||'video/mp4';items.push({name:decodeURIComponent(u.pathname.split('/').pop())||'Media from URL',url:u.href,type,local:false});renderQueue();play(items.length-1)}catch(e){notify('Please enter a valid direct media URL.')}}
+ function play(i){if(i<0||i>=items.length)return;current=i;const item=items[i];video.src=item.url;video.style.display='block';document.getElementById('emptyState').style.display='none';video.load();video.play().catch(()=>{});document.getElementById('mediaBadge').textContent=isAudio(item)?'AUDIO':'VIDEO';document.getElementById('queueCount').textContent=items.length+' item'+(items.length===1?'':'s')+' added';['castBtn','pipBtn','fullBtn'].forEach(id=>document.getElementById(id).disabled=false);renderQueue();setStatus('Media loaded')}
+ function renderQueue(){queueList.innerHTML='';document.getElementById('queueCount').textContent=items.length+' item'+(items.length===1?'':'s')+' added';if(!items.length){queueList.innerHTML='<div class="empty-queue">Your queue is empty. Choose media from your device to begin.</div>';return}items.forEach((it,i)=>{const row=document.createElement('div');row.className='track'+(i===current?' active':'');const thumb=document.createElement('div');thumb.className='thumb';thumb.textContent=isAudio(it)?'♫':'▣';const info=document.createElement('div');info.className='track-info';const name=document.createElement('div');name.className='track-name';name.textContent=it.name;const type=document.createElement('div');type.className='track-type';type.textContent=(isAudio(it)?'Audio':'Video')+(it.local?' · Local file':' · URL');info.append(name,type);const playBtn=document.createElement('button');playBtn.textContent='▶';playBtn.title='Play';playBtn.onclick=()=>play(i);const remove=document.createElement('button');remove.textContent='×';remove.title='Remove';remove.onclick=()=>{if(items[i].local)URL.revokeObjectURL(items[i].url);items.splice(i,1);if(current===i){current=-1;video.pause();video.removeAttribute('src');video.load();video.style.display='none';document.getElementById('emptyState').style.display='flex';['castBtn','pipBtn','fullBtn'].forEach(id=>document.getElementById(id).disabled=true)}else if(current>i)current--;renderQueue()};row.append(thumb,info,playBtn,remove);queueList.append(row)})}
+ fileInput.addEventListener('change',e=>{addFiles(e.target.files);fileInput.value=''});
+ document.getElementById('loadUrlBtn').onclick=()=>{const u=document.getElementById('urlInput').value.trim();if(u)addUrl(u)};
+ document.getElementById('urlInput').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('loadUrlBtn').click()});
+ document.getElementById('clearBtn').onclick=()=>{items.forEach(x=>{if(x.local)URL.revokeObjectURL(x.url)});items=[];current=-1;video.pause();video.removeAttribute('src');video.load();video.style.display='none';document.getElementById('emptyState').style.display='flex';document.getElementById('mediaBadge').textContent='NOT PLAYING';['castBtn','pipBtn','fullBtn'].forEach(id=>document.getElementById(id).disabled=true);renderQueue()};
+ document.getElementById('fullBtn').onclick=()=>{if(video.requestFullscreen)video.requestFullscreen();else notify('Fullscreen is not supported in this browser.')};
+ document.getElementById('pipBtn').onclick=async()=>{try{if(document.pictureInPictureEnabled&&video.requestPictureInPicture)await video.requestPictureInPicture();else notify('Picture-in-Picture is not supported here.')}catch(e){notify('Picture-in-Picture is unavailable for this media.')}};
+ async function remote(){if(!video.src){notify('Add media before connecting.');return}if(video.remote&&video.remote.prompt){try{await video.remote.prompt();setStatus('Remote playback requested')}catch(e){if(e.name!=='NotAllowedError')notify('No compatible remote playback device was selected.')}}else{notify('This browser does not support the Remote Playback API. Try a compatible Chromium browser or the TV maker’s casting feature.');}}
+ castBtn.onclick=remote;remoteBtn.onclick=remote;connectBtn.onclick=remote;
+ video.addEventListener('playing',()=>setStatus('Playing media'));video.addEventListener('pause',()=>{if(video.src)setStatus('Playback paused')});video.addEventListener('ended',()=>{if(current>=0&&current<items.length-1)play(current+1);else setStatus('Playback finished')});
+ if(!('remote' in video)){document.getElementById('deviceNote').textContent='Remote playback is not exposed by this browser. You can still play media here, use Picture-in-Picture/fullscreen, or cast with your device’s built-in browser or TV app.'}
+ window.addEventListener('beforeunload',()=>items.forEach(x=>{if(x.local)URL.revokeObjectURL(x.url)}));
+})();
+</script>
+</body>
+</html>
